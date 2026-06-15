@@ -1,59 +1,48 @@
 # CustomDirectiveFeature
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.28.
+An Angular feature demonstrating the creation and implementation of a custom **Attribute Directive** (`appColorHighlight`) to dynamically manipulate DOM behavior and styles reactively.
 
-## Development server
+## 🚀 Feature Overview
 
-To start a local development server, run:
+The `appColorHighlight` directive changes the background color of any host element when a user hovers over it (`mouseenter`) and smoothly removes the styling when the mouse leaves (`mouseleave`).
 
-```bash
-ng serve
-```
+### Key Angular Mechanics Used:
+* **`inject()` (Functional DI):** Utilizes Angular's modern `inject` function instead of constructor injection to retrieve core DOM manipulation utilities.
+* **`ElementRef`:** References the specific host element the directive is applied to.
+* **`Renderer2`:** Safely manipulates the DOM elements without directly touching the native abstraction layer, maintaining compatibility with Server-Side Rendering (SSR).
+* **`@HostListener`:** Listens to native DOM events directly from the host element cleanly without manual subscription management.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
+## 🛠️ Implementation
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### 1. Directive Code (`color-highlight.directive.ts`)
 
-```bash
-ng generate component component-name
-```
+```typescript
+import {
+  Directive,
+  ElementRef,
+  HostListener,
+  inject,
+  Renderer2,
+} from '@angular/core';
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+@Directive({
+  selector: '[appColorHighlight]',
+})
+export class ColorHighlight {
+  private el = inject(ElementRef);
+  private renderer = inject(Renderer2);
 
-```bash
-ng generate --help
-```
+  // Triggers when mouse hovers over the element
+  @HostListener('mouseenter')
+  onMouseEnter() {
+    this.renderer.setStyle(this.el.nativeElement, 'background-color', '#ff5f5f');
+  }
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+  // Triggers when mouse leaves the element
+  @HostListener('mouseleave')
+  onMouseLeave() {
+    this.renderer.removeStyle(this.el.nativeElement, 'background-color');
+  }
+}
